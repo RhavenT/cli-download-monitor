@@ -1,0 +1,73 @@
+{
+  "name": "0000000000000000000c",
+  "position": {
+    "x": 10,
+    "y": 10,
+    "z": 0,
+    "width": 620,
+    "height": 350,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Daily"
+                    }
+                  },
+                  "Property": "Month"
+                }
+              },
+              "queryRef": "Daily.Month",
+              "nativeQueryRef": "Month"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Daily"
+                    }
+                  },
+                  "Property": "Tool"
+                }
+              },
+              "queryRef": "Daily.Tool",
+              "nativeQueryRef": "Tool"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Daily"
+                    }
+                  },
+                  "Property": "月下载量"
+                }
+              },
+              "queryRef": "Daily.月下载量",
+              "nativeQueryRef": "月下载量"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json"
+}

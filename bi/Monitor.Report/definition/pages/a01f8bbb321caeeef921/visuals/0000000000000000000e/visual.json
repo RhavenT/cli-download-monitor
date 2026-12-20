@@ -1,0 +1,93 @@
+{
+  "name": "0000000000000000000e",
+  "position": {
+    "x": 10,
+    "y": 370,
+    "z": 2,
+    "width": 985,
+    "height": 340,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Daily"
+                    }
+                  },
+                  "Property": "Tool"
+                }
+              },
+              "queryRef": "Daily.Tool",
+              "nativeQueryRef": "Tool"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Daily"
+                    }
+                  },
+                  "Property": "Month"
+                }
+              },
+              "queryRef": "Daily.Month",
+              "nativeQueryRef": "Month"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Daily"
+                    }
+                  },
+                  "Property": "月下载量"
+                }
+              },
+              "queryRef": "Daily.月下载量",
+              "nativeQueryRef": "月下载量"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Daily"
+                    }
+                  },
+                  "Property": "日下载中位数"
+                }
+              },
+              "queryRef": "Daily.日下载中位数",
+              "nativeQueryRef": "日下载中位数"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Daily"
+                    }
+                  },
+                  "Property": "候选异常天数"
+                }
+              },
+              "queryRef": "Daily.候选异常天数",
+              "nativeQueryRef": "候选异常天数"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json"
+}
