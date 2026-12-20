@@ -38,6 +38,20 @@ def run(fetch=False):
     with sqlite3.connect(':memory:') as db:
         daily.to_sql('daily',db,index=False)
         m = pd.read_sql((ROOT/'monthly.sql').read_text(),db)
+        m.to_sql('monthly',db,index=False)
+        parts = pd.read_sql((ROOT/'compare.sql').read_text(),db)
+    # Independent checks on all pairs, including the 28/30/31-day boundaries.
+    for k,sub in parts.groupby('k'):
+        early = daily.day.str[-2:].astype(int)<=k
+        def monthly(mask, agg):
+            df=daily[mask]
+            return df.groupby(['tool',df.day.str[:7]]).downloads.agg(agg)
+        begin = monthly(early,'sum').groupby(level=0).diff().dropna()
+        rest = monthly(~early,'mean').groupby(level=0).pct_change().dropna()
+        assert list(begin.index)==list(zip(sub.tool,sub.month))
+        np.testing.assert_allclose(sub.early_change,begin)
+        np.testing.assert_allclose(sub.rest_growth,rest)
+    parts.to_csv(ROOT/'compare.csv',index=False)
     groups = daily.groupby(['tool',daily.day.str[:7]])
     check = groups.downloads.agg(['sum','median'])
     np.testing.assert_allclose(check,m[['total','typical']])
