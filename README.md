@@ -1,5 +1,7 @@
 # AI 编程工具下载趋势与异常分析
 
+![Tests](https://github.com/RhavenT/cli-download-monitor/actions/workflows/test.yml/badge.svg)
+
 SQLite · Pandas · Isolation Forest · Power BI
 [在线看板](https://rhtang.com/portfolio/analysis/) · [月度 SQL](monthly.sql) · [分段 SQL](compare.sql) · [等周期 SQL](weeks.sql) · [滚动回测](backtest.py) · [异常简报](brief.md) · [Power BI 工程](bi)
 
