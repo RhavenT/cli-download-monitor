@@ -40,6 +40,15 @@ def run(fetch=False):
         m = pd.read_sql((ROOT/'monthly.sql').read_text(),db)
         m.to_sql('monthly',db,index=False)
         parts = pd.read_sql((ROOT/'compare.sql').read_text(),db)
+        weeks = pd.read_sql((ROOT/'weeks.sql').read_text(),db)
+    # Each month contributes exactly three of each weekday.
+    month_keys = ['tool', daily.day.str[:7].rename('month')]
+    last21 = daily.sort_values('day').groupby(month_keys).tail(21)
+    reference = last21.groupby(['tool',last21.day.str[:7]]).downloads.sum()
+    assert list(reference.index) == list(zip(weeks.tool,weeks.month))
+    np.testing.assert_array_equal(weeks.volume, reference)
+    np.testing.assert_allclose(weeks.growth,reference.groupby(level=0).pct_change())
+    weeks.to_csv(ROOT/'weeks.csv', index=False)
     # Independent checks on all pairs, including the 28/30/31-day boundaries.
     for k,sub in parts.groupby('k'):
         early = daily.day.str[-2:].astype(int)<=k

@@ -40,3 +40,18 @@ class TestMonitor(TestCase):
             r=pd.read_sql((ROOT/'compare.sql').read_text(),db)
             self.assertEqual(len(r),3)
             self.assertTrue(r.early_fraction.isna().all())
+    def test_equal_weekday_mix(self):
+        data = pd.read_csv(ROOT/'daily.csv',parse_dates=['day'])
+        weeks = pd.read_csv(ROOT/'weeks.csv')
+        self.assertEqual(len(weeks),44)
+        for r in weeks.itertuples():
+            d = data[(data.tool==r.tool) & data.day.between(r.start_day,r.end_day)]
+            self.assertEqual(d.day.dt.day_of_week.value_counts().to_dict(),dict.fromkeys(range(7),3))
+            self.assertEqual(d.downloads.sum(),r.volume)
+    def test_incomplete_window(self):
+        data = pd.read_csv(ROOT/'daily.csv')
+        with sqlite3.connect(':memory:') as db:
+            data[data.day!='2026-02-18'].to_sql('daily',db,index=False)
+            weeks = pd.read_sql((ROOT/'weeks.sql').read_text(),db)
+            self.assertFalse((weeks.month=='2026-02').any())
+            self.assertTrue(weeks.loc[weeks.month=='2026-03','growth'].isna().all())
