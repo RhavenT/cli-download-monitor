@@ -117,12 +117,16 @@ def run(fetch: bool = False) -> None:
     daily.to_csv(ROOT / "daily.csv", index=False)
     m.to_csv(ROOT / "monthly.csv", index=False)
 
-    # Secondary check: Codex last 14 days (excluding 2026-05-11 secondary spike)
+    # Secondary check: Codex window sensitivity
     codex = daily[daily.tool == "Codex"].set_index("day")
     may_14 = float(codex.loc["2026-05-18":"2026-05-31", "downloads"].sum())
     jun_14 = float(codex.loc["2026-06-17":"2026-06-30", "downloads"].sum())
     last14_growth = jun_14 / may_14 - 1.0
 
+    may = codex.loc["2026-05-11":"2026-05-31", "downloads"]
+    jun = codex.loc["2026-06-10":"2026-06-30", "downloads"]
+    last21 = jun.mean() / may.mean() - 1
+    omit_one = jun.mean() / may.drop("2026-05-11").mean() - 1
     lines = ["# 下载异常复核清单", "", "## 总量与日中位数方向相反的月份", ""]
     for row in m[m.growth * m["shift"] < 0].itertuples():
         lines.append(f"- {row.tool} {row.month} ｜总量 {row.growth:+.2%}，日中位数 {row.shift:+.2%}")
@@ -130,9 +134,10 @@ def run(fetch: bool = False) -> None:
         "",
         "## Codex 5–6 月二次脉冲敏感性复核",
         "",
-        f"- 剔除 5 月 11 日单日脉冲（{int(codex.loc['2026-05-11', 'downloads']):,} 次）后，对比两月末 14 天（5/18–5/31 vs 6/17–6/30），Codex 6 月环比 **{last14_growth:+.2%}**。",
+        f"- 两月各取最后 21 天，6 月日均环比 **{last21:+.2%}**。仅剔除 5 月 11 日后按各自天数重算，日均环比 **{omit_one:+.2%}**。",
+        f"- 两月各取最后 14 天（5/18–5/31 与 6/17–6/30），6 月日均环比 **{last14_growth:+.2%}**。两个月的起始日期均有变化。",
         "",
-        "## 抗污染 MAD 模型标记的异常日期（倍数相对去污染过去四周同星期中位数）",
+        "## MAD 异常候选（倍数以校正过高峰的过去四周同一星期几中位数为基准）",
         "",
     ]
     for row in daily[daily.flag].itertuples():

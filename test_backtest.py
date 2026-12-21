@@ -28,3 +28,8 @@ class TestForward(TestCase):
         self.assertTrue(bool(codex.loc["2026-05-11", "mad_robust"]))
         self.assertFalse(bool(codex.loc["2026-05-18", "mad_robust"]))
         self.assertFalse(bool(codex.loc["2026-05-25", "mad_robust"]))
+        mondays = codex.loc[["2026-05-18", "2026-05-25", "2026-06-01"]]
+        self.assertEqual(mondays[["mean3sd", "iqr", "forest", "mad_robust"]].sum().tolist(), [0, 3, 1, 0])
+        daily = pd.read_csv(backtest.ROOT / "daily.csv").set_index(["tool", "day"])
+        flags = r.set_index(["tool", "day"]).mad_robust
+        self.assertTrue((flags == daily.flag.reindex(flags.index)).all())
